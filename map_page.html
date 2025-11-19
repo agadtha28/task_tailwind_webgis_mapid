@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta Persebaran PKL</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Jakarta Plus Font -->
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jakarta-plus/index.css" rel="stylesheet">
+
+  <style>
+    body { font-family: "Plus Jakarta Sans Variable", sans-serif; }
+  </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-600 text-white px-6 py-3 shadow flex justify-end items-center">
+    <div class="space-x-6">
+      <a href="home_page.html" class="hover:text-yellow-300">Home</a>
+      <a href="map_page.html" class="hover:text-yellow-300">Map</a>
+      <a href="portfolio_page.html" class="hover:text-yellow-300">About</a>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-6 py-8">
+
+    <h1 class="text-3xl font-bold text-slate-800 mb-4">Pemetaan Lokasi PKL</h1>
+    <p class="text-slate-600 mb-6">Masukkan koordinat dan informasi terkait lokasi PKL.</p>
+
+    <!-- FORM -->
+    <div class="bg-white border border-slate-200 p-5 rounded-xl shadow mb-6">
+      <h2 class="text-xl font-semibold mb-3">Input Data PKL</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <div>
+          <label class="font-medium">Nama PKL</label>
+          <input id="nama" type="text" class="w-full border px-3 py-2 rounded">
+        </div>
+
+        <div>
+          <label class="font-medium">Jenis Komoditas</label>
+          <input id="jenis" type="text" class="w-full border px-3 py-2 rounded">
+        </div>
+
+        <div>
+          <label class="font-medium">Jam Operasional</label>
+          <input id="jam" type="text" class="w-full border px-3 py-2 rounded">
+        </div>
+
+        <div>
+          <label class="font-medium">Koordinat (lat, long)</label>
+          <input id="koordinat" type="text" class="w-full border px-3 py-2 rounded">
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <label class="font-medium">Catatan Tambahan</label>
+        <textarea id="catatan" rows="2" class="w-full border px-3 py-2 rounded"></textarea>
+      </div>
+
+      <button onclick="addPoint()"
+        class="mt-4 bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700">
+        Tambahkan Titik
+      </button>
+    </div>
+
+    <!-- DUMMY MAP -->
+    <div class="bg-slate-200 border border-slate-300 h-64 rounded-xl flex items-center justify-center text-slate-600 italic">
+      [Peta belum diaktifkan]
+    </div>
+
+    <!-- LIST -->
+    <h2 class="text-2xl font-bold mt-10 mb-4">Daftar PKL yang Ditambahkan</h2>
+    <div id="listPKL" class="space-y-4"></div>
+
+  </main>
+
+  <script>
+    const listContainer = document.getElementById("listPKL");
+
+    function addPoint() {
+      const nama = document.getElementById("nama").value.trim();
+      const jenis = document.getElementById("jenis").value.trim();
+      const jam = document.getElementById("jam").value.trim();
+      const koordinat = document.getElementById("koordinat").value.trim();
+      const catatan = document.getElementById("catatan").value.trim();
+
+      if (!nama || !jenis || !jam || !koordinat) {
+        alert("Mohon isi semua data wajib.");
+        return;
+      }
+
+      const card = document.createElement("div");
+      card.className = "bg-white border rounded-xl shadow p-4";
+
+      card.innerHTML = `
+        <b>${nama}</b><br>
+        <span class="text-sm text-slate-600">Jenis: ${jenis}</span><br>
+        <span class="text-sm text-slate-600">Jam: ${jam}</span><br>
+        <span class="text-sm text-slate-600">Koordinat: ${koordinat}</span><br>
+        <span class="text-sm text-slate-600 italic">${catatan}</span>
+      `;
+
+      listContainer.appendChild(card);
+
+      document.getElementById("nama").value = "";
+      document.getElementById("jenis").value = "";
+      document.getElementById("jam").value = "";
+      document.getElementById("koordinat").value = "";
+      document.getElementById("catatan").value = "";
+    }
+  </script>
+
+</body>
+</html>

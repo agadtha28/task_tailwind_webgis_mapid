@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Jakarta Plus Font -->
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jakarta-plus/index.css" rel="stylesheet">
+
+  <style>
+    body { font-family: "Plus Jakarta Sans Variable", sans-serif; }
+  </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-600 text-white px-6 py-3 shadow flex justify-end items-center">
+    <div class="space-x-6">
+      <a href="home_page.html" class="hover:text-yellow-300">Home</a>
+      <a href="map_page.html" class="hover:text-yellow-300">Map</a>
+      <a href="portfolio_page.html" class="hover:text-yellow-300">About</a>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-6 py-10">
+
+    <h1 class="text-3xl font-bold text-slate-800 mb-4">Overview</h1>
+
+    <div class="flex flex-col md:flex-row items-start gap-6">
+      <img src="IMG_1605.jpg" width="200" class="rounded-xl shadow">
+
+      <p class="text-slate-700 leading-relaxed">
+        Hi! Aku Aga Sri Dharmestha, fresh graduate yang kini bekerja sebagai Research & Data Analyst di
+        KJPP Rengganis, Hamid & Rekan. Aku tertarik pada topik terkait GIS, data spasial, dan real estate. Feel free to discuss!
+      </p>
+    </div>
+
+    <h2 class="text-2xl font-bold mt-10 mb-4">Portfolio</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <div class="bg-white border rounded-xl shadow p-4">
+        <h3 class="font-semibold text-lg">Spatial Colocation — Surakarta</h3>
+        <p class="text-slate-700 text-sm mb-3">Analisis pola persebaran fasilitas pariwisata.</p>
+        <img src="persebaran_fasilitas_pariwisata_surakarta.png" class="rounded-lg">
+      </div>
+
+      <div class="bg-white border rounded-xl shadow p-4">
+        <h3 class="font-semibold text-lg">Daerah Tangkapan — BIJB</h3>
+        <p class="text-slate-700 text-sm mb-3">Analisis potensi airport leakage.</p>
+        <img src="jangkauan_pelayanan_bijb_dengan_bandara_lainnya.png" class="rounded-lg">
+      </div>
+
+    </div>
+
+    <h2 class="text-2xl font-bold mt-10 mb-4">Contact</h2>
+
+    <!-- FORM -->
+    <form id="contact-form" class="bg-white border rounded-xl shadow p-6 space-y-4" onsubmit="handleSubmit(event)">
+
+      <div>
+        <label class="font-medium">Nama</label>
+        <input type="text" id="nama" class="w-full border px-3 py-2 rounded" required>
+      </div>
+
+      <div>
+        <label class="font-medium">Email</label>
+        <input type="email" id="email" class="w-full border px-3 py-2 rounded" required>
+      </div>
+
+      <div>
+        <label class="font-medium">Nomor Telepon</label>
+        <input type="text" id="nomor" class="w-full border px-3 py-2 rounded" required>
+      </div>
+
+      <div>
+        <label class="font-medium">Kritik & Saran</label>
+        <textarea id="kritik_saran" rows="4" class="w-full border px-3 py-2 rounded" required></textarea>
+      </div>
+
+      <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded hover:bg-blue-700">
+        Submit
+      </button>
+    </form>
+
+    <!-- TABLE SECTION -->
+    <h2 class="text-xl font-semibold mt-10 mb-4">Submitted</h2>
+
+    <div class="bg-white border rounded-xl shadow overflow-y-auto" style="max-height: 300px;">
+      <table class="w-full border-collapse" id="message-table">
+        <thead class="bg-slate-100 sticky top-0 z-10">
+          <tr>
+            <th class="border p-3 cursor-pointer" onclick="sortTable('name')">Nama ⬍</th>
+            <th class="border p-3 cursor-pointer" onclick="sortTable('email')">Email ⬍</th>
+            <th class="border p-3 cursor-pointer" onclick="sortTable('nomor')">Nomor ⬍</th>
+            <th class="border p-3 cursor-pointer" onclick="sortTable('kritik_saran')">Kritik & Saran ⬍</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <script>
+    const API_URL = "https://68e8adbff2707e6128cbb242.mockapi.io/js";
+
+    // Save data locally
+    let messageData = [];
+    let sortDirection = 1; // 1 = ASC, -1 = DESC
+
+    // Submit form
+    async function handleSubmit(e) {
+      e.preventDefault();
+
+      const payload = {
+        name: document.getElementById("nama").value,
+        email: document.getElementById("email").value,
+        nomor: document.getElementById("nomor").value,
+        kritik_saran: document.getElementById("kritik_saran").value
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const newData = await res.json();
+
+        messageData.push(newData);
+        renderTable();
+
+        alert("Terima kasih! Pesan kamu sudah kami terima.");
+        e.target.reset();
+
+      } catch (err) {
+        alert("Gagal mengirim data.");
+        console.error(err);
+      }
+    }
+    
+    // Render table
+    function renderTable() {
+      const tbody = document.getElementById("table-body");
+      tbody.innerHTML = "";
+
+      messageData.forEach(data => {
+        const row = `
+          <tr>
+            <td class="border p-3">${data.name}</td>
+            <td class="border p-3">${data.email}</td>
+            <td class="border p-3">${data.nomor}</td>
+            <td class="border p-3">${data.kritik_saran}</td>
+          </tr>
+        `;
+        tbody.insertAdjacentHTML("beforeend", row);
+      });
+    }
+
+    // Sorting function
+    function sortTable(key) {
+      sortDirection = sortDirection * -1; // toggle ASC/DESC
+
+      messageData.sort((a, b) => {
+        if (a[key] < b[key]) return -1 * sortDirection;
+        if (a[key] > b[key]) return  1 * sortDirection;
+        return 0;
+      });
+
+      renderTable();
+    }
+
+    // Load existing data from API
+    async function loadTable() {
+      const res = await fetch(API_URL);
+      const list = await res.json();
+
+      messageData = list;
+      renderTable();
+    }
+
+    loadTable();
+  </script>
+
+</body>
+</html>
